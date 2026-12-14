@@ -46,4 +46,12 @@ Remove-Item $rutaRepo -Force
 Remove-Item $rutaRepo -Force
 
 $url = "https://raw.githubusercontent.com/andre-ua/laspruebasdecaptura/main/imagenes/$nombre"
+
+
+git add -A
+git commit -m "Limpieza local $nombre" | Out-Null
+git push origin main
+
+
+
 Write-Output "Captura enviada y borrada localmente: $url"
