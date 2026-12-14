@@ -1,4 +1,6 @@
+﻿Set-Location "C:\laspruebasdecaptura"
+
 while ($true) {
-    & "C:\laspruebasdecaptura\captura.ps1" -X 100 -Y 100 -Ancho 800 -Alto 600
-    Start-Sleep -Seconds 600
+    .\captura.ps1 -X 200 -Y 200 -Ancho 1000 -Alto 800
+    Start-Sleep -Seconds 60
 }
