@@ -36,11 +36,12 @@ $carpeta = Join-Path $repo "imagenes"
 New-Item -ItemType Directory -Force -Path $carpeta | Out-Null
 $rutaRepo = Join-Path $carpeta $nombre
 Move-Item $rutaTemp $rutaRepo -Force
-
 git pull --rebase origin main
 git add "imagenes/$nombre"
 git commit -m "Captura $nombre" | Out-Null
 git push origin main
+
+Remove-Item $rutaRepo -Force
 
 Remove-Item $rutaRepo -Force
 
