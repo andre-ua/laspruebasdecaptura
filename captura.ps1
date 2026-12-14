@@ -26,30 +26,20 @@ Set-Location $repo
 Start-Sleep -Seconds 2
 
 $nombre = "captura_{0}.png" -f (Get-Date -Format "yyyyMMdd_HHmmss")
-$rutaTemp = Join-Path $env:TEMP $nombre
+$carpeta = Join-Path $repo "imagenes"
+New-Item -ItemType Directory -Force -Path $carpeta | Out-Null
+$rutaRepo = Join-Path $carpeta $nombre
 
 $bmp = New-Object System.Drawing.Bitmap $Ancho, $Alto
 $g = [System.Drawing.Graphics]::FromImage($bmp)
 $g.CopyFromScreen($X, $Y, 0, 0, $bmp.Size)
-$bmp.Save($rutaTemp, [System.Drawing.Imaging.ImageFormat]::Png)
+$bmp.Save($rutaRepo, [System.Drawing.Imaging.ImageFormat]::Png)
 $g.Dispose(); $bmp.Dispose()
-
-$carpeta = Join-Path $repo "imagenes"
-New-Item -ItemType Directory -Force -Path $carpeta | Out-Null
-$rutaRepo = Join-Path $carpeta $nombre
-Move-Item $rutaTemp $rutaRepo -Force
 
 git pull --rebase origin main
 git add "imagenes/$nombre"
 git commit -m "Captura $nombre" | Out-Null
 git push origin main
 
-if (Test-Path $rutaRepo) {
-    Remove-Item $rutaRepo -Force
-    git add -A
-    git commit -m "Limpieza local $nombre" | Out-Null
-    git push origin main
-}
-
 $url = "https://raw.githubusercontent.com/andre-ua/laspruebasdecaptura/main/imagenes/$nombre"
-Write-Output "Captura enviada y borrada localmente: $url"
+Write-Output "Captura enviada: $url"
