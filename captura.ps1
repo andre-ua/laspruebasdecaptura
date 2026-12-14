@@ -5,9 +5,9 @@ param(
     [int]$Alto = 600
 )
 
-Add-Type -TypeDefinition @"
+Add-Type -TypeDefinition "@
 using System.Runtime.InteropServices;
-public class Dpi { [DllImport("user32.dll")] public static extern bool SetProcessDPIAware(); }
+public class Dpi { [DllImport(\"user32.dll\")] public static extern bool SetProcessDPIAware(); }
 "@
 [Dpi]::SetProcessDPIAware() | Out-Null
 Add-Type -AssemblyName System.Drawing
@@ -23,6 +23,8 @@ Set-Location $repo
     [System.Windows.Forms.MessageBoxIcon]::Information
 ) | Out-Null
 
+Start-Sleep -Seconds 2
+
 $nombre = "captura_{0}.png" -f (Get-Date -Format "yyyyMMdd_HHmmss")
 $rutaTemp = Join-Path $env:TEMP $nombre
 
@@ -36,22 +38,18 @@ $carpeta = Join-Path $repo "imagenes"
 New-Item -ItemType Directory -Force -Path $carpeta | Out-Null
 $rutaRepo = Join-Path $carpeta $nombre
 Move-Item $rutaTemp $rutaRepo -Force
+
 git pull --rebase origin main
 git add "imagenes/$nombre"
 git commit -m "Captura $nombre" | Out-Null
 git push origin main
 
-Remove-Item $rutaRepo -Force
-
-Remove-Item $rutaRepo -Force
+if (Test-Path $rutaRepo) {
+    Remove-Item $rutaRepo -Force
+    git add -A
+    git commit -m "Limpieza local $nombre" | Out-Null
+    git push origin main
+}
 
 $url = "https://raw.githubusercontent.com/andre-ua/laspruebasdecaptura/main/imagenes/$nombre"
-
-
-git add -A
-git commit -m "Limpieza local $nombre" | Out-Null
-git push origin main
-
-
-
 Write-Output "Captura enviada y borrada localmente: $url"
